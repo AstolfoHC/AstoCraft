@@ -136,6 +136,16 @@ LaunchDecision LaunchController::decideLaunchMode()
     }
 
     const auto* accounts = APPLICATION->accounts();
+
+    // AstoCraft (ported from Freesm Launcher): offline profiles do not require
+    // a Microsoft account that owns Minecraft. An explicit offline request, or an
+    // offline account when no account owns the game, launches directly offline.
+    if (m_wantedLaunchMode == LaunchMode::Offline ||
+        (m_accountToUse->accountType() == AccountType::Offline && !accounts->anyAccountIsValid())) {
+        m_actualLaunchMode = LaunchMode::Offline;
+        return LaunchDecision::Continue;
+    }
+
     MinecraftAccountPtr accountToCheck = nullptr;
 
     if (m_accountToUse->accountType() != AccountType::Offline) {
