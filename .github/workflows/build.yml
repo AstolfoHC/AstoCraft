@@ -89,12 +89,18 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build extra-cmake-modules pkg-config \
+          sudo apt-get install -y ninja-build extra-cmake-modules pkg-config ccache \
             libxcb-cursor-dev libgl1-mesa-dev libsecret-1-dev libxkbcommon-dev
 
       - name: Install macOS dependencies
         if: runner.os == 'macOS'
-        run: brew install ninja extra-cmake-modules
+        run: brew install ninja extra-cmake-modules ccache
+
+      - name: Setup ccache
+        if: runner.os != 'Windows'
+        uses: hendrikmuhs/ccache-action@f09c25b45002a07be2955cbe52e8cee55643f89d # v1.2.24
+        with:
+          key: ${{ runner.os }}-${{ matrix.name }}
 
       - name: Bootstrap vcpkg (Unix)
         if: runner.os != 'Windows'
@@ -125,6 +131,8 @@ jobs:
             -DVCPKG_TARGET_TRIPLET="${{ matrix.triplet }}" \
             -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6" \
             -DLauncher_BUILD_PLATFORM="${{ matrix.platform }}" \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             ${{ matrix.osx-arch && format('-DCMAKE_OSX_ARCHITECTURES={0}', matrix.osx-arch) || '' }}
 
       - name: Configure (Windows)
