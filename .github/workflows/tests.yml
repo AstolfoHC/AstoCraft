@@ -69,7 +69,7 @@ jobs:
             -DLauncher_BUILD_PLATFORM=Linux
 
       - name: Build
-        run: cmake --build "$BUILD_DIR" --parallel 2
+        run: cmake --build "$BUILD_DIR" --parallel
 
       - name: Run tests
         run: ctest --test-dir "$BUILD_DIR" --output-on-failure --output-junit test-results.xml -E "^example64|example$"

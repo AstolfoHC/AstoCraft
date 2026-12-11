@@ -140,7 +140,7 @@ jobs:
 
       - name: Build
         shell: bash
-        run: cmake --build "$BUILD_DIR" --config "$BUILD_TYPE" --parallel 2 | tee build.log
+        run: cmake --build "$BUILD_DIR" --config "$BUILD_TYPE" --parallel | tee build.log
 
       - name: Test
         if: runner.os == 'Linux'
