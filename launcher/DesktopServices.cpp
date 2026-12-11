@@ -37,6 +37,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QtEnvironmentVariables>
 #include "FileSystem.h"
 
@@ -64,7 +65,38 @@ bool run(const QString& application, const QStringList& args, const QString& wor
 bool openUrl(const QUrl& url)
 {
     qDebug() << "Opening URL" << url.toString();
+#if defined(Q_OS_LINUX)
+    // The launcher runs with its bundled Qt libraries exported in
+    // LD_LIBRARY_PATH/QT_PLUGIN_PATH. Desktop helper programs (xdg-open ->
+    // kde-open, nautilus, ...) are system binaries linked against the
+    // distribution's Qt/KDE and must not inherit them, otherwise they crash
+    // and "open folder" silently does nothing.
+    const QString target = url.isLocalFile() ? url.toLocalFile() : url.toString();
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.remove("LD_LIBRARY_PATH");
+    env.remove("QT_PLUGIN_PATH");
+    env.remove("QT_QPA_PLATFORM_PLUGIN_PATH");
+
+    QProcess proc;
+    proc.setProcessEnvironment(env);
+    proc.start("xdg-open", { target });
+    if (!proc.waitForStarted(3000)) {
+        qWarning() << "Could not start xdg-open:" << proc.errorString();
+        return false;
+    }
+    if (!proc.waitForFinished(5000)) {
+        // xdg-open handed the request to the desktop and is still running:
+        // that is fine, the folder is being opened.
+        return true;
+    }
+    const QByteArray stderrOutput = proc.readAllStandardError();
+    if (!stderrOutput.trimmed().isEmpty()) {
+        qWarning() << "xdg-open:" << stderrOutput.trimmed();
+    }
+    return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
+#else
     return QDesktopServices::openUrl(url);
+#endif
 }
 
 bool isFlatpak()
