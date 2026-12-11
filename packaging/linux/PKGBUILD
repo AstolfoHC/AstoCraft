@@ -24,7 +24,7 @@ _appdir="AstoCraft-${pkgver}-Linux-x86_64.AppDir"
 source=("${_archive}::${url}/releases/download/v${pkgver}/${_archive}")
 # Replace with the real checksum once the release asset is final:
 #   makepkg -g >> PKGBUILD
-sha256sums=('SKIP')
+sha256sums=('fab42ab51ee7fb218648bde8078966a92f2f949f470f30cab3d39777c48227ff')
 
 package() {
   install -dm755 "${pkgdir}/opt/astocraft"
