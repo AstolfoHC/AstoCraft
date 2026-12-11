@@ -22,6 +22,8 @@ permissions:
 jobs:
   build:
     name: Build (${{ matrix.name }})
+    # arm64 targets are best effort until their runners/Qt packages are stable.
+    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       fail-fast: false
       matrix:
@@ -36,6 +38,7 @@ jobs:
             triplet: arm64-linux
             qt-arch: linux_arm64
             platform: Linux
+            experimental: true
           - os: windows-2022
             name: Windows-x86_64
             triplet: x64-windows
@@ -53,6 +56,7 @@ jobs:
             qt-arch: clang_64
             platform: macOS
             osx-arch: arm64
+            experimental: true
 
     runs-on: ${{ matrix.os }}
     env:
