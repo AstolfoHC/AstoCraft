@@ -1,6 +1,21 @@
 # Installing AstoCraft on Linux
 
-Three installable formats are provided. Use the one that matches your system.
+Installable formats are provided; use the one that matches your system.
+
+## One-file installer (any distribution, no root)
+
+`AstoCraft-<version>-install.sh` is a single self-extracting script:
+
+```bash
+chmod +x AstoCraft-0.1.0-install.sh
+./AstoCraft-0.1.0-install.sh              # install for the current user
+./AstoCraft-0.1.0-install.sh --system     # system-wide (/opt, /usr, uses sudo)
+./AstoCraft-0.1.0-install.sh --uninstall  # remove it again
+```
+
+It installs the launcher, the `astocraft` command, the application-menu entry
+and the icons. Regenerate it from a portable bundle with
+`packaging/linux/make-installer.sh`.
 
 ## CachyOS / Arch Linux (recommended on CachyOS): pacman package
 
