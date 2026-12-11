@@ -32,9 +32,11 @@ credential hardening, docs and packaging re-applied.
 
 | Item | Result |
 | --- | --- |
-| Compilation | see build section below |
-| Unit tests | see test section below |
-| Packaging | portable bundle + AppImage script ready |
+| Compilation | **Success**: `astocraft` and `LauncherTests` linked on the Prism base |
+| Unit tests | **24/24 passed** (`ctest`, includes CredentialStore) |
+| Startup | Launches with the offscreen platform; AstoCraft data dir and `astocraft.cfg` created |
+| Themes | AstoCraft Dark and Light applied at runtime; screenshots in `docs/screenshots/` |
+| Packaging | AppImage and portable tarball built; AppImage verified end-to-end with an empty environment |
 
 ## Known problems / limitations
 

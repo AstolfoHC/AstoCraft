@@ -34,9 +34,12 @@
  */
 
 #include <QPixmapCache>
+#include <QPixmap>
+#include <QTimer>
 #include <iostream>
 
 #include "Application.h"
+#include "ui/MainWindow.h"
 
 #if defined Q_OS_WIN32
 #include "console/WindowsConsole.h"
@@ -71,6 +74,21 @@ int main(int argc, char* argv[])
             Q_INIT_RESOURCE(flat_white);
 
             Q_INIT_RESOURCE(shaders);
+
+            // Developer utility: with ASTOCRAFT_SCREENSHOT=<file> the main window
+            // is rendered once and saved as a PNG, then the launcher exits.
+            // Useful for documentation screenshots on headless builders.
+            if (const QString screenshot = qEnvironmentVariable("ASTOCRAFT_SCREENSHOT"); !screenshot.isEmpty()) {
+                QTimer::singleShot(3000, &app, [&app, screenshot] {
+                    if (auto* window = app.showMainWindow()) {
+                        if (window->grab().save(screenshot))
+                            qInfo() << "Screenshot saved to" << screenshot;
+                        else
+                            qWarning() << "Failed to save screenshot to" << screenshot;
+                    }
+                    app.quit();
+                });
+            }
             return app.exec();
         }
         case Application::Failed:
