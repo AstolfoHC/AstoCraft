@@ -61,14 +61,47 @@ the `ASTOCRAFT_SCREENSHOT` developer utility (see `docs/ARCHITECTURE.md`).
 
 ## Installation
 
-Download the latest package for your platform from the
-[Releases](https://github.com/AstolfoHC/AstoCraft/releases) page:
+Packages are published on the
+[Releases](https://github.com/AstolfoHC/AstoCraft/releases) page. AstoCraft is
+in development: current builds are **Linux x86_64 pre-releases** and are not
+stable.
 
-- Windows: `AstoCraft-Windows-x86_64-Setup.exe` or the portable ZIP.
-- Linux: AppImage, `.deb`, `.tar.gz` or Flatpak.
-- macOS: DMG or ZIP.
+### Linux
 
-Development builds are published separately and are **not** stable releases.
+One-file installer (installs in `~/.local`, no root needed; `--system` and
+`--uninstall` are supported):
+
+```bash
+curl -L -o AstoCraft-install.sh \
+  https://github.com/AstolfoHC/AstoCraft/releases/download/v0.1.0/AstoCraft-0.1.0-install.sh
+chmod +x AstoCraft-install.sh
+./AstoCraft-install.sh
+```
+
+Pacman package (CachyOS / Arch Linux, one command):
+
+```bash
+git clone https://github.com/AstolfoHC/AstoCraft.git && cd AstoCraft/packaging/linux && makepkg -si
+```
+
+AppImage (no installation):
+
+```bash
+curl -L -O \
+  https://github.com/AstolfoHC/AstoCraft/releases/download/v0.1.0/AstoCraft-0.1.0-Linux-x86_64.AppImage
+chmod +x AstoCraft-0.1.0-Linux-x86_64.AppImage
+./AstoCraft-0.1.0-Linux-x86_64.AppImage
+```
+
+A `.deb` package and a portable `.tar.gz` are attached to the release as
+well. See [packaging/linux/README.md](packaging/linux/README.md) for details.
+
+### Windows and macOS
+
+Built by CI but not published yet; see
+[docs/BUILD_WINDOWS.md](docs/BUILD_WINDOWS.md) and
+[docs/BUILD_MACOS.md](docs/BUILD_MACOS.md).
+
 AstoCraft will never install an update silently.
 
 ## Building from source
