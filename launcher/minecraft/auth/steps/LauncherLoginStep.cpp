@@ -1,4 +1,5 @@
 #include "LauncherLoginStep.h"
+#include "minecraft/auth/Redact.h"
 
 #include <QNetworkRequest>
 #include <QUrl>
@@ -53,7 +54,7 @@ void LauncherLoginStep::perform()
 
 void LauncherLoginStep::onRequestDone(QByteArray* response)
 {
-    qCDebug(authCredentials()) << *response;
+    qCDebug(authCredentials()) << redactAuthPayload(*response);
     if (m_request->error() != QNetworkReply::NoError) {
         qWarning() << "Reply error:" << m_request->error();
         if (Net::isApplicationError(m_request->error()) && !Net::isServerError(m_request->error())) {

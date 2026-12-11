@@ -35,6 +35,7 @@
 
 #include "AccountList.h"
 #include "AccountData.h"
+#include "CredentialStore.h"
 #include "tasks/Task.h"
 
 #include <QDir>
@@ -55,6 +56,42 @@
 #include <QSaveFile>
 
 enum AccountListVersion { MojangMSA = 3 };
+namespace {
+
+// Token fields that must never be written to accounts.json in plaintext.
+const QStringList kSecretKeys = { "msa", "utoken", "xrp-mc", "ygg" };
+
+// Key under which an account's secrets live in the OS credential store.
+// Derived only from public identity fields so it is stable across restarts.
+QString credentialKeyFor(const QJsonObject& accountObj)
+{
+    const QString profileId = accountObj.value("profile").toObject().value("id").toString();
+    const QString type = accountObj.value("type").toString().toLower();
+    return CredentialStore::accountKey(profileId, type);
+}
+
+// Removes secrets from an account object and returns them separately.
+QJsonObject takeSecrets(QJsonObject& accountObj)
+{
+    QJsonObject secrets;
+    // Offline profiles carry no real credentials; their placeholder token stays inline.
+    if (accountObj.value("type").toString().compare(QLatin1String("Offline"), Qt::CaseInsensitive) == 0)
+        return secrets;
+    for (const QString& key : kSecretKeys) {
+        if (accountObj.contains(key))
+            secrets.insert(key, accountObj.take(key));
+    }
+    return secrets;
+}
+
+void mergeSecrets(QJsonObject& accountObj, const QJsonObject& secrets)
+{
+    for (auto it = secrets.begin(); it != secrets.end(); ++it)
+        accountObj.insert(it.key(), it.value());
+}
+
+}  // namespace
+
 
 AccountList::AccountList(QObject* parent) : QAbstractListModel(parent)
 {
@@ -149,6 +186,14 @@ void AccountList::removeAccount(QModelIndex index)
             onDefaultAccountChanged();
         }
         account->disconnect(this);
+
+        // Drop any credentials stored for this account in the OS credential store.
+        QJsonObject accountObj = account->saveToJson();
+        if (!takeSecrets(accountObj).isEmpty()) {
+            QString error;
+            if (!CredentialStore::instance().remove(credentialKeyFor(accountObj), &error))
+                qWarning() << "Could not remove stored credentials for a deleted account:" << error;
+        }
 
         beginRemoveRows(QModelIndex(), row, row);
         m_accounts.removeAt(index.row());
@@ -472,9 +517,46 @@ bool AccountList::loadList()
 bool AccountList::loadV3(QJsonObject& root)
 {
     beginResetModel();
+    const bool canPersistSecrets = CredentialStore::instance().isPersistent();
+    if (!canPersistSecrets) {
+        qWarning() << "Secure credential storage is unavailable; account tokens will not survive a restart.";
+    }
+    bool rewriteWithoutSecrets = false;
     QJsonArray accounts = root.value("accounts").toArray();
     for (QJsonValue accountVal : accounts) {
         QJsonObject accountObj = accountVal.toObject();
+
+        // Secrets live in the OS credential store, never in accounts.json.
+        QJsonObject inlineSecrets = takeSecrets(accountObj);
+        const QString credentialKey = credentialKeyFor(accountObj);
+        if (!inlineSecrets.isEmpty()) {
+            // Legacy plaintext file: move the tokens into secure storage.
+            QString error;
+            if (!canPersistSecrets)
+                error = QObject::tr("no persistent credential storage is available");
+            if (canPersistSecrets &&
+                CredentialStore::instance().store(credentialKey, QJsonDocument(inlineSecrets).toJson(QJsonDocument::Compact),
+                                                  &error)) {
+                rewriteWithoutSecrets = true;
+            } else {
+                qWarning() << "Could not move account credentials to secure storage:" << error;
+                // Keep them for this session so the account keeps working.
+                mergeSecrets(accountObj, inlineSecrets);
+            }
+        } else {
+            QString error;
+            if (auto stored = CredentialStore::instance().load(credentialKey, &error)) {
+                const auto secretDoc = QJsonDocument::fromJson(*stored);
+                if (secretDoc.isObject()) {
+                    mergeSecrets(accountObj, secretDoc.object());
+                } else {
+                    qWarning() << "Stored credential data for an account is corrupted.";
+                }
+            } else if (!error.isEmpty()) {
+                qWarning() << "Could not read stored credentials for an account:" << error;
+            }
+        }
+
         MinecraftAccountPtr account = MinecraftAccount::loadFromJsonV3(accountObj);
         if (account.get() != nullptr) {
             auto profileId = account->profileId();
@@ -494,6 +576,9 @@ bool AccountList::loadV3(QJsonObject& root)
         }
     }
     endResetModel();
+    if (rewriteWithoutSecrets && !saveList()) {
+        qWarning() << "Failed to rewrite the account list without plaintext secrets.";
+    }
     return true;
 }
 
@@ -528,6 +613,18 @@ bool AccountList::saveList()
     QJsonArray accounts;
     for (MinecraftAccountPtr account : m_accounts) {
         QJsonObject accountObj = account->saveToJson();
+
+        // Never write tokens to accounts.json: they belong in the OS credential store.
+        QJsonObject secrets = takeSecrets(accountObj);
+        if (!secrets.isEmpty()) {
+            QString error;
+            if (!CredentialStore::instance().store(credentialKeyFor(accountObj),
+                                                   QJsonDocument(secrets).toJson(QJsonDocument::Compact), &error)) {
+                qCritical() << "Refusing to save account list: credentials could not be stored securely:" << error;
+                return false;
+            }
+        }
+
         if (m_defaultAccount == account) {
             accountObj["active"] = true;
         }
@@ -569,7 +666,7 @@ void AccountList::setListFilePath(QString path, bool autosave)
     m_autosave = autosave;
 }
 
-bool AccountList::anyAccountIsValid()
+bool AccountList::anyAccountIsValid() const
 {
     for (auto account : m_accounts) {
         if (account->ownsMinecraft()) {

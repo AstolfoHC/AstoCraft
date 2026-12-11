@@ -1,4 +1,5 @@
 #include "EntitlementsStep.h"
+#include "minecraft/auth/Redact.h"
 
 #include <QList>
 #include <QNetworkRequest>
@@ -47,7 +48,7 @@ void EntitlementsStep::perform()
 
 void EntitlementsStep::onRequestDone(QByteArray* response)
 {
-    qCDebug(authCredentials()) << *response;
+    qCDebug(authCredentials()) << redactAuthPayload(*response);
 
     // TODO: check presence of same entitlementsRequestId?
     // TODO: validate JWTs?

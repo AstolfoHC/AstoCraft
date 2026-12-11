@@ -202,6 +202,8 @@ set(MINECRAFT_SOURCES
     minecraft/auth/AccountData.h
     minecraft/auth/AccountList.cpp
     minecraft/auth/AccountList.h
+    minecraft/auth/CredentialStore.cpp
+    minecraft/auth/CredentialStore.h
     minecraft/auth/AuthSession.cpp
     minecraft/auth/AuthSession.h
     minecraft/auth/AuthStep.h
@@ -852,6 +854,10 @@ SET(LAUNCHER_SOURCES
     ui/themes/CustomTheme.h
     ui/themes/DarkTheme.cpp
     ui/themes/DarkTheme.h
+    ui/themes/AstoCraftTheme.cpp
+    ui/themes/AstoCraftTheme.h
+    ui/themes/AstoCraftLightTheme.cpp
+    ui/themes/AstoCraftLightTheme.h
     ui/themes/ITheme.cpp
     ui/themes/ITheme.h
     ui/themes/HintOverrideProxyStyle.cpp
@@ -1292,6 +1298,28 @@ if (Launcher_ENABLE_GAMEMODE)
     target_link_libraries(Launcher_logic PkgConfig::gamemode)
     # Must be public
     target_compile_definitions(Launcher_logic PUBLIC ENABLE_GAMEMODE)
+endif()
+
+# AstoCraft credential storage backend (OS keychain)
+if(WIN32)
+    target_sources(Launcher_logic PRIVATE minecraft/auth/CredentialStore_windows.cpp)
+    target_link_libraries(Launcher_logic advapi32)
+elseif(APPLE)
+    target_sources(Launcher_logic PRIVATE minecraft/auth/CredentialStore_macos.cpp)
+    find_library(SECURITY_FRAMEWORK Security REQUIRED)
+    target_link_libraries(Launcher_logic ${SECURITY_FRAMEWORK})
+else()
+    target_sources(Launcher_logic PRIVATE minecraft/auth/CredentialStore_linux.cpp)
+    pkg_check_modules(LIBSECRET libsecret-1)
+    if(LIBSECRET_FOUND)
+        target_link_libraries(Launcher_logic ${LIBSECRET_LINK_LIBRARIES})
+        # Applied to this source only, so the rest of the target is unaffected.
+        set_source_files_properties(minecraft/auth/CredentialStore_linux.cpp PROPERTIES
+            COMPILE_DEFINITIONS ASTOCRAFT_HAVE_LIBSECRET
+            INCLUDE_DIRECTORIES "${LIBSECRET_INCLUDE_DIRS}")
+    else()
+        message(WARNING "libsecret-1 not found: account tokens will not persist across restarts")
+    endif()
 endif()
 
 target_link_libraries(Launcher_logic

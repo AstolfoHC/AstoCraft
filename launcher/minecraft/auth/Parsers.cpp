@@ -1,6 +1,7 @@
 #include "Parsers.h"
 #include "Json.h"
 #include "Logging.h"
+#include "Redact.h"
 #include "Result.h"
 
 #include <QDebug>
@@ -75,7 +76,7 @@ bool getNumber(QJsonValue value, int64_t& out)
 bool parseXTokenResponse(const QByteArray& data, Token& output, QString name)
 {
     qDebug() << "Parsing" << name << ":";
-    qCDebug(authCredentials()) << data;
+    qCDebug(authCredentials()) << redactAuthPayload(data);
     auto obj = Json::requireObject(data, "xbox live auth response");
     if (!obj) {
         qWarning() << "Failed to parse response from user.auth.xboxlive.com as JSON:" << obj.error();
@@ -133,7 +134,7 @@ bool parseXTokenResponse(const QByteArray& data, Token& output, QString name)
 bool parseMinecraftProfile(const QByteArray& data, MinecraftProfile& output)
 {
     qDebug() << "Parsing Minecraft profile...";
-    qCDebug(authCredentials()) << data;
+    qCDebug(authCredentials()) << redactAuthPayload(data);
 
     auto obj = Json::requireObject(data, "xbox live profile response");
     if (!obj) {
@@ -272,7 +273,7 @@ decoded base64 "value":
 Result<> parseMinecraftProfileMojang(const QByteArray& data, MinecraftProfile& output)
 {
     qDebug() << "Parsing Minecraft profile...";
-    qCDebug(authCredentials()) << data;
+    qCDebug(authCredentials()) << redactAuthPayload(data);
 
     TRY_INTO(auto obj, Json::requireObject(data, "mojang minecraft profile"))
 
@@ -351,7 +352,7 @@ Result<> parseMinecraftProfileMojang(const QByteArray& data, MinecraftProfile& o
 bool parseMinecraftEntitlements(const QByteArray& data, MinecraftEntitlement& output)
 {
     qDebug() << "Parsing Minecraft entitlements...";
-    qCDebug(authCredentials()) << data;
+    qCDebug(authCredentials()) << redactAuthPayload(data);
 
     auto obj = Json::requireObject(data, "xbox live entitlements response");
     if (!obj) {
@@ -383,7 +384,7 @@ bool parseMinecraftEntitlements(const QByteArray& data, MinecraftEntitlement& ou
 bool parseMojangResponse(const QByteArray& data, Token& output)
 {
     qDebug() << "Parsing Mojang response...";
-    qCDebug(authCredentials()) << data;
+    qCDebug(authCredentials()) << redactAuthPayload(data);
 
     auto obj = Json::requireObject(data, "mojang login response");
     if (!obj) {
