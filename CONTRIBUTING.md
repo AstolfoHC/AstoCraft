@@ -1,128 +1,51 @@
-# Contributions Guidelines
+# Contributing to AstoCraft
 
-## Foreword on low-effort/AI Contributions
+Thanks for helping! AstoCraft is a C++/Qt fork of Prism
+Launcher. Please read this before opening a change.
 
-As explained in our [Code of Conduct](./CODE_OF_CONDUCT.md):
+## Ways to contribute
 
-> We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
+- Bug reports with clear reproduction steps and logs (redact tokens!).
+- Fixes and features in C++/Qt, packaging, CI or documentation.
+- Testing on Windows, Linux and macOS.
 
-Our team believes a fundamental part of this is **valuable, human engagement**. In the context of contributing to this project, this helps ensure that conversations remain productive, kind, and respectful to the time of others. It also helps keep the project itself safe, maintainable, and more easily accessible to new and future contributors.
+## Development workflow
 
-With this in mind, our team have come to the decision that **any** contribution - be it an issue report, pull request, etc. - which is created by, documented by, or otherwise aided by AI/LLM usage **in any way** will typically be **closed and locked without further discussion**. Similarly, the team may also take action against contributions deemed to be "low-effort" - such as unverified bug reports, large and untested pull requests, or using AI-generated content in your interactions with others.
+1. Fork the repository and create a topic branch from `develop`.
+2. Keep commits focused and use conventional-style messages
+   (`fix(accounts): ...`, `feat(ui): ...`, `docs: ...`).
+3. Build and test locally:
+   ```bash
+   git submodule update --init --recursive
+   cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+   cmake --build build
+   ctest --test-dir build --output-on-failure
+   ```
+4. Open a pull request against `develop` describing the change, the tests run
+   and any platform caveats.
 
-## Code style
+## Rules
 
-All files are formatted with `clang-format` using the configuration in `.clang-format`. Ensure it is run on changed files before committing!
+- Keep upstream attribution and SPDX headers intact.
+- New files: `SPDX-License-Identifier: GPL-3.0-only` where the file is yours.
+- Never commit credentials, tokens, API keys or personal data.
+- Don't reformat unrelated code; follow the style of the surrounding file.
+- Document user-visible changes in `CHANGELOG.md`.
+- Significant upstream divergences get a note in `docs/ARCHITECTURE.md`.
 
-Please also follow the project's conventions for C++:
+## Testing
 
-- Class and type names should be formatted as `PascalCase`: `MyClass`.
-- Private or protected class data members should be formatted as `camelCase` prefixed with `m_`: `m_myCounter`.
-- Private or protected `static` class data members should be formatted as `camelCase` prefixed with `s_`: `s_instance`.
-- Public class data members should be formatted as `camelCase` without the prefix: `dateOfBirth`.
-- Public, private or protected `static const` class data members should be formatted as `SCREAMING_SNAKE_CASE`: `MAX_VALUE`.
-- Class function members should be formatted as `camelCase` without a prefix: `incrementCounter`.
-- Global functions and non-`const` global variables should be formatted as `camelCase` without a prefix: `globalData`.
-- `const` global variables and macros should be formatted as `SCREAMING_SNAKE_CASE`: `LIGHT_GRAY`.
-- enum constants should be formatted as `PascalCase`: `CamelusBactrianus`
-- Avoid inventing acronyms or abbreviations especially for a name of multiple words - like `tp` for `texturePack`.
-- Avoid using `[[nodiscard]]` unless ignoring the return value is likely to cause a bug in cases such as:
-  - A function allocates memory or another resource and the caller needs to clean it up.
-  - A function has side effects and an error status is returned.
-  - A function is likely be mistaken for having side effects.
-- A plain getter is unlikely to cause confusion and adding `[[nodiscard]]` can create clutter and inconsistency.
+- New logic needs a test in `tests/` (Qt Test based).
+- Authentication tests must use mocked providers; never real accounts.
+- UI changes should be checked with both AstoCraft Dark and Light themes.
 
-Most of these rules are included in the `.clang-tidy` file, so you can run `clang-tidy` to check for any violations.
+## Upstreams
 
-Here is what these conventions with the formatting configuration look like:
+`upstream-prism` (and `upstream-freesm`, used as a source for account features)
+are configured in maintainer clones. Do not blindly merge them; cherry-pick and
+adapt, documenting significant divergences.
 
-```c++
-#define AWESOMENESS 10
+## License
 
-constexpr double PI = 3.14159;
-
-enum class PizzaToppings { HamAndPineapple, OreoAndKetchup };
-
-struct Person {
-    QString name;
-    QDateTime dateOfBirth;
-
-    long daysOld() const { return dateOfBirth.daysTo(QDateTime::currentDateTime()); }
-};
-
-class ImportantClass {
-   public:
-    void incrementCounter()
-    {
-        if (m_counter + 1 > MAX_COUNTER_VALUE)
-            throw std::runtime_error("Counter has reached limit!");
-
-        ++m_counter;
-    }
-
-    int counter() const { return m_counter; }
-
-   private:
-    static constexpr int MAX_COUNTER_VALUE = 100;
-    int m_counter;
-};
-
-ImportantClass importantClassInstance;
-```
-
-If you see any names which do not follow these conventions, it is preferred that you leave them be - renames increase the number of changes therefore make reviewing harder and make your PR more prone to conflicts. However, if you're refactoring a whole class anyway, it's fine.
-
-## Signing your work
-
-In an effort to ensure that the code you contribute is actually compatible with the licenses in this codebase, we require you to sign-off all your contributions.
-
-This can be done by appending `-s` to your `git commit` call, or by manually appending the following text to your commit message:
-
-```text
-<commit message>
-
-Signed-off-by: Author name <Author email>
-```
-
-By signing off your work, you agree to the terms below:
-
-```text
-Developer's Certificate of Origin 1.1
-
-By making a contribution to this project, I certify that:
-
-(a) The contribution was created in whole or in part by me and I
-    have the right to submit it under the open source license
-    indicated in the file; or
-
-(b) The contribution is based upon previous work that, to the best
-    of my knowledge, is covered under an appropriate open source
-    license and I have the right under that license to submit that
-    work with modifications, whether created in whole or in part
-    by me, under the same open source license (unless I am
-    permitted to submit under a different license), as indicated
-    in the file; or
-
-(c) The contribution was provided directly to me by some other
-    person who certified (a), (b) or (c) and I have not modified
-    it.
-
-(d) I understand and agree that this project and the contribution
-    are public and that a record of the contribution (including all
-    personal information I submit with it, including my sign-off) is
-    maintained indefinitely and may be redistributed consistent with
-    this project or the open source license(s) involved.
-```
-
-These terms will be enforced once you create a pull request, and you will be informed automatically if any of your commits aren't signed-off by you.
-
-As a bonus, you can also [cryptographically sign your commits][gh-signing-commits] and enable [vigilant mode][gh-vigilant-mode] on GitHub.
-
-[gh-signing-commits]: https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits
-[gh-vigilant-mode]: https://docs.github.com/en/authentication/managing-commit-signature-verification/displaying-verification-statuses-for-all-of-your-commits
-
-## Backporting to Release Branches
-
-We use [automated backports](https://github.com/PrismLauncher/PrismLauncher/blob/develop/.github/workflows/backport.yml) to merge specific contributions from develop into `release` branches.
-
-This is done when pull requests are merged and have labels such as `backport release-7.x` - which should be added along with the milestone for the release.
+By contributing you agree that your changes are licensed under
+`GPL-3.0-only`, the license of the project.

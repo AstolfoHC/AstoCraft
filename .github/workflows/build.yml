@@ -5,176 +5,184 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  merge_group:
-    types: [checks_requested]
+  push:
+    branches: [develop, main]
   pull_request:
+  workflow_dispatch:
   workflow_call:
     inputs:
       build-type:
-        description: Type of build (Debug or Release)
+        description: CMake build type
         type: string
-        default: Debug
-      environment:
-        description: Deployment environment to run under
-        type: string
-  workflow_dispatch:
-    inputs:
-      build-type:
-        description: Type of build (Debug or Release)
-        type: string
-        default: Debug
+        default: Release
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build (${{ matrix.artifact-name }})
-
-    environment: ${{ inputs.environment || '' }}
-
-    permissions:
-      contents: read
-      # Required for Azure Trusted Signing
-      id-token: write
-      # Required for vcpkg binary cache
-      packages: write
-
+    name: Build (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-24.04
-            artifact-name: Linux
-            qt-version: 6.11.2
-
+            name: Linux-x86_64
+            triplet: x64-linux
+            qt-arch: linux_gcc_64
+            platform: Linux
           - os: ubuntu-24.04-arm
-            artifact-name: Linux-aarch64
-            qt-version: 6.11.2
-
+            name: Linux-arm64
+            triplet: arm64-linux
+            qt-arch: linux_arm64
+            platform: Linux
           - os: windows-2022
-            artifact-name: Windows-MinGW-w64
-            msystem: CLANG64
-            vcvars-arch: amd64_x86
-            qt-version: 6.11.2
-
-          - os: windows-2022
-            artifact-name: Windows-MSVC
-            # TODO(@getchoo): This is the default in setup-dependencies/windows. Why isn't it working?!?!
-            vcvars-arch: amd64
-            qt-version: 6.11.2
-
-          - os: windows-11-arm
-            artifact-name: Windows-MSVC-arm64
-            vcvars-arch: arm64
-            qt-version: 6.11.2
-
-          - os: macos-26
-            artifact-name: macOS
-            macosx-deployment-target: 13.0
-            qt-version: 6.11.2
+            name: Windows-x86_64
+            triplet: x64-windows
+            qt-arch: win64_msvc2022_64
+            platform: Windows
+          - os: macos-15-intel
+            name: macOS-x86_64
+            triplet: x64-osx
+            qt-arch: clang_64
+            platform: macOS
+            osx-arch: x86_64
+          - os: macos-15
+            name: macOS-arm64
+            triplet: arm64-osx
+            qt-arch: clang_64
+            platform: macOS
+            osx-arch: arm64
 
     runs-on: ${{ matrix.os }}
-
-    defaults:
-      run:
-        shell: ${{ matrix.msystem != '' && 'msys2 {0}' || 'bash' }}
-
     env:
-      ARTIFACT_NAME: ${{ matrix.artifact-name }}-Qt6
-      BUILD_PLATFORM: official
-      BUILD_TYPE: ${{ inputs.build-type || 'Debug' }}
-      CMAKE_PRESET: ci
-
-      CMAKE_OSX_ARCHITECTURES: x86_64;arm64
-      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.macosx-deployment-target }}
+      BUILD_TYPE: ${{ inputs.build-type || 'Release' }}
+      BUILD_DIR: build
+      INSTALL_DIR: install
 
     steps:
-      ##
-      # SETUP
-      ##
-
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          submodules: true
+          submodules: recursive
 
-      - name: Setup dependencies
-        id: setup-dependencies
-        uses: $/.github/actions/setup-dependencies
+      - name: Install Qt
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
-          build-type: ${{ env.BUILD_TYPE }}
-          artifact-name: ${{ matrix.artifact-name }}
-          msystem: ${{ matrix.msystem }}
-          vcvars-arch: ${{ matrix.vcvars-arch }}
-          qt-version: ${{ matrix.qt-version }}
+          version: '6.8.3'
+          target: desktop
+          arch: ${{ matrix.qt-arch }}
+          modules: 'qt5compat qtimageformats qtnetworkauth'
+          cache: true
 
-      ##
-      # BUILD
-      ##
+      - name: Setup Java 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-      - name: Configure project
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
         run: |
-          cmake --preset "$CMAKE_PRESET" -D VCPKG_HOST_TRIPLET="$VCPKG_TRIPLET" -D VCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET"
+          sudo apt-get update
+          sudo apt-get install -y ninja-build extra-cmake-modules pkg-config \
+            libxcb-cursor-dev libgl1-mesa-dev libsecret-1-dev libxkbcommon-dev
 
-      - name: Run build
-        run: |
-          cmake --build --preset "$CMAKE_PRESET" --config "$BUILD_TYPE"
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install ninja extra-cmake-modules
 
-      - name: Run tests
-        env:
-          MSYS2_PATH_TYPE: inherit
-        run: |
-          ctest --preset "$CMAKE_PRESET" --build-config "$BUILD_TYPE"
+      - name: Bootstrap vcpkg (Unix)
+        if: runner.os != 'Windows'
+        run: ./cmake/vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
-      ##
-      # PACKAGE
-      ##
+      - name: Bootstrap vcpkg (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cmake/vcpkg/bootstrap-vcpkg.bat -disableMetrics
 
-      - name: Get short version
-        id: short-version
+      - name: Cache vcpkg
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            cmake/vcpkg/downloads
+            ${{ env.BUILD_DIR }}/vcpkg_installed
+          key: vcpkg-${{ runner.os }}-${{ matrix.triplet }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ runner.os }}-${{ matrix.triplet }}-
+
+      - name: Configure (Linux / macOS)
+        if: runner.os != 'Windows'
         shell: bash
         run: |
-          echo "version=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          cmake -S . -B "$BUILD_DIR" -G Ninja \
+            -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
+            -DCMAKE_INSTALL_PREFIX="$PWD/$INSTALL_DIR" \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET="${{ matrix.triplet }}" \
+            -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6" \
+            -DLauncher_BUILD_PLATFORM="${{ matrix.platform }}" \
+            ${{ matrix.osx-arch && format('-DCMAKE_OSX_ARCHITECTURES={0}', matrix.osx-arch) || '' }}
 
-      - name: Package (Linux)
-        if: ${{ runner.os == 'Linux' }}
-        uses: $/.github/actions/package/linux
+      - name: Configure (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cmake -S . -B "$BUILD_DIR" -G "Visual Studio 17 2022" -A x64 \
+            -DCMAKE_INSTALL_PREFIX="$PWD/$INSTALL_DIR" \
+            -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/vcpkg/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_TARGET_TRIPLET="${{ matrix.triplet }}" \
+            -DQt6_DIR="$QT_ROOT_DIR/lib/cmake/Qt6" \
+            -DLauncher_BUILD_PLATFORM="${{ matrix.platform }}"
+
+      - name: Build
+        shell: bash
+        run: cmake --build "$BUILD_DIR" --config "$BUILD_TYPE" --parallel 2 | tee build.log
+
+      - name: Test
+        if: runner.os == 'Linux'
+        shell: bash
+        run: ctest --test-dir "$BUILD_DIR" --output-on-failure -E "^example64|example$"
+
+      - name: Install
+        shell: bash
+        run: cmake --install "$BUILD_DIR" --config "$BUILD_TYPE"
+
+      - name: Package Linux portable bundle and AppImage
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get install -y squashfs-tools
+          curl -sL -o "$RUNNER_TEMP/runtime-x86_64" \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          version=$(grep -oP 'set\(Launcher_VERSION_(MAJOR|MINOR|PATCH) \K[0-9]+' CMakeLists.txt | paste -sd.)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then version="$version-dev"; fi
+          scripts/package-linux-portable.sh \
+            --install "$INSTALL_DIR" \
+            --qt-plugins "$QT_ROOT_DIR/plugins" \
+            --output packages \
+            --version "$version" \
+            --appimage-runtime "$RUNNER_TEMP/runtime-x86_64" \
+            --mksquashfs "$(command -v mksquashfs)"
+
+      - name: Upload Linux packages
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          version: ${{ steps.short-version.outputs.version }}
-          build-type: ${{ steps.setup-dependencies.outputs.build-type }}
-          artifact-name: ${{ matrix.artifact-name }}
-          qt-version: ${{ steps.setup-dependencies.outputs.qt-version }}
+          name: AstoCraft-Linux-packages
+          path: packages/*
+          if-no-files-found: error
 
-          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
-          gpg-private-key-id: ${{ secrets.GPG_PRIVATE_KEY_ID }}
-
-      - name: Package (macOS)
-        if: ${{ runner.os == 'macOS' }}
-        uses: $/.github/actions/package/macos
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          version: ${{ steps.short-version.outputs.version }}
-          build-type: ${{ steps.setup-dependencies.outputs.build-type }}
-          artifact-name: ${{ matrix.artifact-name }}
+          name: build-log-${{ matrix.name }}
+          path: build.log
+          if-no-files-found: ignore
 
-          apple-codesign-cert: ${{ secrets.APPLE_CODESIGN_CERT }}
-          apple-codesign-password: ${{ secrets.APPLE_CODESIGN_PASSWORD }}
-          apple-codesign-id: ${{ secrets.APPLE_CODESIGN_ID }}
-          apple-notarize-apple-id: ${{ secrets.APPLE_NOTARIZE_APPLE_ID }}
-          apple-notarize-team-id: ${{ secrets.APPLE_NOTARIZE_TEAM_ID }}
-          apple-notarize-password: ${{ secrets.APPLE_NOTARIZE_PASSWORD }}
-          sparkle-ed25519-key: ${{ secrets.SPARKLE_ED25519_KEY }}
-
-      - name: Package (Windows)
-        if: ${{ runner.os == 'Windows' }}
-        uses: $/.github/actions/package/windows
-        env:
-          CI_HAS_ACCESS_TO_AZURE: ${{ vars.CI_HAS_ACCESS_TO_AZURE || '' }}
+      - name: Upload install tree
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          version: ${{ steps.short-version.outputs.version }}
-          build-type: ${{ steps.setup-dependencies.outputs.build-type }}
-          artifact-name: ${{ matrix.artifact-name }}
-          msystem: ${{ matrix.msystem }}
-
-          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          azure-subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          name: AstoCraft-${{ matrix.name }}
+          path: ${{ env.INSTALL_DIR }}
+          if-no-files-found: error

@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Prism Launcher Discord Server
-    url: https://prismlauncher.org/discord
-    about: Please ask for support here before opening an issue.
+  - name: Security issue
+    url: https://github.com/Astolfo/AstoCraft/security/advisories/new
+    about: Please report vulnerabilities privately, never in a public issue.
+  - name: Upstream documentation
+    url: https://prismlauncher.org/wiki/
+    about: General launcher documentation from the Prism Launcher project.

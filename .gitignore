@@ -62,3 +62,9 @@ flatbuild
 
 # Snap
 *.snap
+
+# Local development toolchain and upstream audit clones
+.toolchain/
+.upstream/
+/dist/
+/build*.log

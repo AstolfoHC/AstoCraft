@@ -1,31 +1,33 @@
-name: Suggestion
-description: Make a suggestion
-labels: ["type: enhancement", "status: needs triage"]
+name: Feature Request
+description: Suggest an idea for AstoCraft
+labels: ["enhancement"]
 body:
-- type: markdown
-  attributes:
-    value: |
-      ### Use this form to suggest a feature for Prism Launcher.
-- type: textarea
-  attributes:
-    label: Suggestion
-    description: What do you want Prism Launcher to do?
-    placeholder: I want the cat button to meow.
-  validations:
-    required: true
-- type: textarea
-  attributes:
-    label: Benefit
-    description: Why do you need Prism Launcher to do this?
-    placeholder: so that I can always hear a cat when I need to.
-  validations:
-    required: true
-- type: checkboxes
-  attributes:
-    label: This suggestion is unique
-    options:
-    - label: I have searched the issue tracker and did not find an issue describing my suggestion, especially not one that has been rejected.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem would this feature solve?
+    validations:
       required: true
-- type: textarea
-  attributes:
-    label: You may use the editor below to elaborate further.
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How should AstoCraft behave?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This affects the launcher UI
+        - label: This affects account management
+        - label: This affects packaging / CI
+        - label: I can help implement this

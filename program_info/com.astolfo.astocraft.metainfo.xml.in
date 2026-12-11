@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>@Launcher_AppID@</id>
+  <name>AstoCraft</name>
+  <summary>Minecraft launcher with instance management, modpack support and a secure account manager</summary>
+  <developer id="com.astolfo">
+    <name>AstoCraft Contributors</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>AstoCraft is an independent, open-source Minecraft launcher for Windows, Linux and macOS.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Isolated instances with per-instance Java, memory and JVM settings</li>
+      <li>Fabric, Forge, NeoForge and Quilt mod loaders</li>
+      <li>Modpack installation from Modrinth and CurseForge (with your own API key)</li>
+      <li>Microsoft, Ely.by, custom authlib-injector and clearly-labelled offline accounts</li>
+      <li>Tokens stored in the operating system credential store</li>
+      <li>AstoCraft Dark and Light themes</li>
+      <li>No telemetry and no DRM</li>
+    </ul>
+    <p>AstoCraft is a fork of Prism Launcher (itself derived from PolyMC and MultiMC), with offline-profile support inspired by Freesm Launcher. It is not endorsed by any upstream project.</p>
+  </description>
+  <releases>
+    <release version="@Launcher_VERSION_NAME@" date="@Launcher_BUILD_TIMESTAMP@"></release>
+  </releases>
+  <url type="homepage">https://github.com/Astolfo/AstoCraft</url>
+  <url type="help">https://github.com/Astolfo/AstoCraft/blob/develop/README.md</url>
+  <url type="bugtracker">https://github.com/Astolfo/AstoCraft/issues</url>
+  <url type="contact">https://github.com/Astolfo/AstoCraft</url>
+  <url type="vcs-browser">https://github.com/Astolfo/AstoCraft</url>
+  <url type="contribute">https://github.com/Astolfo/AstoCraft/blob/develop/CONTRIBUTING.md</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-fantasy">moderate</content_attribute>
+    <content_attribute id="social-chat">intense</content_attribute>
+  </content_rating>
+  <launchable type="desktop-id">@Launcher_AppID@.desktop</launchable>
+</component>

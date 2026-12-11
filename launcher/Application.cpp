@@ -584,13 +584,22 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     }
 
     {
-        auto migrated = handleDataMigration(
-            dataPath, FS::PathCombine(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation), "../../PolyMC"), "PolyMC",
-            "polymc.cfg");
-        if (!migrated) {
-            handleDataMigration(dataPath,
-                                FS::PathCombine(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation), "../../multimc"),
-                                "MultiMC", "multimc.cfg");
+        struct Migration {
+            QString oldData;
+            QString name;
+            QString configFile;
+        };
+        const QString appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        const QList<Migration> migrations = {
+            { FS::PathCombine(appData, "../../PrismLauncher"), "Prism Launcher", "prismlauncher.cfg" },
+            { FS::PathCombine(appData, "../../FreesmLauncher"), "Freesm Launcher", "freesmlauncher.cfg" },
+            { FS::PathCombine(appData, "../../PolyMC"), "PolyMC", "polymc.cfg" },
+            { FS::PathCombine(appData, "../../multimc"), "MultiMC", "multimc.cfg" },
+        };
+        for (const auto& [oldData, name, configFile] : migrations) {
+            if (handleDataMigration(dataPath, oldData, name, configFile)) {
+                break;
+            }
         }
     }
 
@@ -642,11 +651,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     // Initialize application settings
     {
         // Provide a fallback for migration from PolyMC
-        m_settings.reset(new INISettingsObject({ BuildConfig.LAUNCHER_CONFIGFILE, "polymc.cfg", "multimc.cfg" }, this));
+        m_settings.reset(new INISettingsObject({ BuildConfig.LAUNCHER_CONFIGFILE, "prismlauncher.cfg", "freesmlauncher.cfg", "polymc.cfg", "multimc.cfg" }, this));
 
         // Theming
         m_settings->registerSetting("IconTheme", QString());
-        m_settings->registerSetting("ApplicationTheme", QString());
+        m_settings->registerSetting("ApplicationTheme", QString("astocraft"));
         m_settings->registerSetting("BackgroundCat", QString("kitteh"));
 
         // Remembered state
