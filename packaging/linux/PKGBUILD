@@ -23,7 +23,7 @@ _archive="AstoCraft-${pkgver}-Linux-x86_64.tar.gz"
 source=("${_archive}::${url}/releases/download/v${pkgver}/${_archive}")
 # Replace with the real checksum once the release asset is final:
 #   makepkg -g >> PKGBUILD
-sha256sums=('434604a37a48c72277d516d9af99fcc0ab667ed6f5f2135f13bfb2a638dc6d01')
+sha256sums=('299e0b2dd7a9ffee01d5a233d1fe55188ff9993e51f597392bcef22bcd3a5d9f')
 
 package() {
   # The archive's top-level directory embeds the exact build version
