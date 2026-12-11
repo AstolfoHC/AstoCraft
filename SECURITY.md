@@ -12,7 +12,7 @@
 Please **do not** open a public issue for security problems.
 
 Report privately via GitHub's *Report a vulnerability* security advisory
-feature on https://github.com/Astolfo/AstoCraft, or contact the maintainer
+feature on https://github.com/AstolfoHC/AstoCraft, or contact the maintainer
 listed in `docs/MAINTAINERS.md` through the repository.
 
 Include:

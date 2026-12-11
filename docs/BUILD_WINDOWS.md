@@ -25,7 +25,7 @@ cmake\vcpkg\bootstrap-vcpkg.bat
 Open an "x64 Native Tools Command Prompt for VS 2022":
 
 ```powershell
-git clone https://github.com/Astolfo/AstoCraft.git
+git clone https://github.com/AstolfoHC/AstoCraft.git
 cd AstoCraft
 git submodule update --init --recursive
 cmake -S . -B build -G Ninja `

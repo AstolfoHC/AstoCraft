@@ -12,7 +12,7 @@ set(Launcher_CommonName "AstoCraft")
 set(Launcher_DisplayName "AstoCraft")
 set(Launcher_AppID "com.astolfo.astocraft")
 set(Launcher_Domain "astolfodev.com")
-set(Launcher_Git "https://github.com/Astolfo/AstoCraft")
+set(Launcher_Git "https://github.com/AstolfoHC/AstoCraft")
 
 set(Launcher_Name "${Launcher_CommonName}" PARENT_SCOPE)
 set(Launcher_DisplayName "${Launcher_DisplayName}" PARENT_SCOPE)

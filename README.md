@@ -62,7 +62,7 @@ the `ASTOCRAFT_SCREENSHOT` developer utility (see `docs/ARCHITECTURE.md`).
 ## Installation
 
 Download the latest package for your platform from the
-[Releases](https://github.com/Astolfo/AstoCraft/releases) page:
+[Releases](https://github.com/AstolfoHC/AstoCraft/releases) page:
 
 - Windows: `AstoCraft-Windows-x86_64-Setup.exe` or the portable ZIP.
 - Linux: AppImage, `.deb`, `.tar.gz` or Flatpak.
@@ -77,7 +77,7 @@ Requirements: CMake 3.25+, C++23 compiler, Qt 6.8+, Ninja or Make, Java 17
 (for the launcher bootstrap jar), and Git submodules.
 
 ```bash
-git clone https://github.com/Astolfo/AstoCraft.git
+git clone https://github.com/AstolfoHC/AstoCraft.git
 cd AstoCraft
 git submodule update --init --recursive
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

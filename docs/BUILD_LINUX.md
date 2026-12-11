@@ -34,7 +34,7 @@ sudo pacman -S base-devel cmake ninja git jdk17-openjdk \
 ## Build
 
 ```bash
-git clone https://github.com/Astolfo/AstoCraft.git
+git clone https://github.com/AstolfoHC/AstoCraft.git
 cd AstoCraft
 git submodule update --init --recursive
 cmake -S . -B build -G Ninja \

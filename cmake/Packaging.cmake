@@ -10,7 +10,7 @@
 set(CPACK_PACKAGE_NAME "AstoCraft")
 set(CPACK_PACKAGE_VENDOR "AstoCraft Contributors")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Minecraft launcher with instance management, modpack support and a secure account manager")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Astolfo/AstoCraft")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/AstolfoHC/AstoCraft")
 set(CPACK_PACKAGE_CONTACT "AstoCraft Maintainers <astolfo@astolfodev.com>")
 set(CPACK_PACKAGE_VERSION "${Launcher_VERSION_NAME}")
 set(CPACK_PACKAGE_VERSION_MAJOR "${Launcher_VERSION_MAJOR}")

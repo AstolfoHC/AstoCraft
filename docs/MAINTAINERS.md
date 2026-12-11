@@ -2,7 +2,7 @@
 
 AstoCraft is currently maintained by:
 
-- **Astolfo** ([GitHub](https://github.com/Astolfo)) - project owner and lead
+- **Astolfo** ([GitHub](https://github.com/AstolfoHC)) - project owner and lead
   maintainer.
 
 ## Upstream maintainers

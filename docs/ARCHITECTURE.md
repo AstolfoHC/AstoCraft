@@ -58,7 +58,7 @@ modified.
 ## 4. Fork model and upstream policy
 
 ```
-origin           https://github.com/Astolfo/AstoCraft
+origin           https://github.com/AstolfoHC/AstoCraft
 upstream-prism   https://github.com/PrismLauncher/PrismLauncher
 upstream-freesm  https://github.com/FreesmTeam/FreesmLauncher
 ```

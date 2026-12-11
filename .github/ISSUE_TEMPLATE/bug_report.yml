@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thanks for reporting a bug! Before submitting, please:
-        * Search [existing issues](https://github.com/Astolfo/AstoCraft/issues).
+        * Search [existing issues](https://github.com/AstolfoHC/AstoCraft/issues).
         * Check that the problem is not caused by Minecraft, a mod or a modpack.
         * **Never paste account tokens or passwords.** Redact logs.
   - type: dropdown
