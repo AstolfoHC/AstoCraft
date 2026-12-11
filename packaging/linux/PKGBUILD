@@ -16,7 +16,6 @@ install=astocraft.install
 
 # Prebuilt, self-contained bundle (Qt and all non-system libraries embedded).
 _archive="AstoCraft-${pkgver}-Linux-x86_64.tar.gz"
-_appdir="AstoCraft-${pkgver}-Linux-x86_64.AppDir"
 
 # The release workflow uploads the archive as a GitHub release asset.
 # Until the first release exists, put the archive next to this PKGBUILD and
@@ -27,18 +26,27 @@ source=("${_archive}::${url}/releases/download/v${pkgver}/${_archive}")
 sha256sums=('434604a37a48c72277d516d9af99fcc0ab667ed6f5f2135f13bfb2a638dc6d01')
 
 package() {
+  # The archive's top-level directory embeds the exact build version
+  # (e.g. AstoCraft-0.1.0-dev-Linux-x86_64.AppDir), so locate it dynamically.
+  local appdir
+  appdir="$(find "${srcdir}" -maxdepth 1 -type d -name '*.AppDir' | head -n1)"
+  if [ -z "${appdir}" ]; then
+    echo "error: AstoCraft AppDir not found in ${srcdir}" >&2
+    exit 1
+  fi
+
   install -dm755 "${pkgdir}/opt/astocraft"
-  cp -a "${srcdir}/${_appdir}/." "${pkgdir}/opt/astocraft/"
+  cp -a "${appdir}/." "${pkgdir}/opt/astocraft/"
 
   install -dm755 "${pkgdir}/usr/bin"
   ln -s /opt/astocraft/AppRun "${pkgdir}/usr/bin/astocraft"
 
-  install -Dm644 "${srcdir}/${_appdir}/usr/share/applications/com.astolfo.astocraft.desktop" \
+  install -Dm644 "${appdir}/usr/share/applications/com.astolfo.astocraft.desktop" \
     "${pkgdir}/usr/share/applications/com.astolfo.astocraft.desktop"
-  install -Dm644 "${srcdir}/${_appdir}/usr/share/metainfo/com.astolfo.astocraft.metainfo.xml" \
+  install -Dm644 "${appdir}/usr/share/metainfo/com.astolfo.astocraft.metainfo.xml" \
     "${pkgdir}/usr/share/metainfo/com.astolfo.astocraft.metainfo.xml"
-  install -Dm644 "${srcdir}/${_appdir}/usr/share/icons/hicolor/256x256/apps/com.astolfo.astocraft.png" \
+  install -Dm644 "${appdir}/usr/share/icons/hicolor/256x256/apps/com.astolfo.astocraft.png" \
     "${pkgdir}/usr/share/icons/hicolor/256x256/apps/com.astolfo.astocraft.png"
-  install -Dm644 "${srcdir}/${_appdir}/usr/share/icons/hicolor/scalable/apps/com.astolfo.astocraft.svg" \
+  install -Dm644 "${appdir}/usr/share/icons/hicolor/scalable/apps/com.astolfo.astocraft.svg" \
     "${pkgdir}/usr/share/icons/hicolor/scalable/apps/com.astolfo.astocraft.svg"
 }
