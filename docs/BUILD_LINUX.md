@@ -89,7 +89,14 @@ system's are not supported by the binary artifacts.
 
 ## Packaging
 
-CI produces AppImage, `.deb`, `.tar.gz` and Flatpak artifacts. See
+Installable formats (see `packaging/linux/README.md` for the full guide):
+
+- **CachyOS / Arch**: `PKGBUILD` (pacman package `astocraft-bin`)
+- **Debian / Ubuntu**: `.deb` from CPack
+- **Any distribution**: AppImage or portable bundle
+  (`scripts/package-linux-portable.sh`)
+
+CI produces AppImage, `.deb` and `.tar.gz` artifacts. See
 [CI_CD.md](CI_CD.md). AppImages need FUSE 2 or `--appimage-extract-and-run` on
 systems without it.
 

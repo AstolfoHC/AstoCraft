@@ -68,3 +68,7 @@ flatbuild
 .upstream/
 /dist/
 /build*.log
+packaging/linux/*.tar.gz
+packaging/linux/*.AppDir/
+packaging/linux/pkg/
+packaging/linux/src/
