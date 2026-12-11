@@ -1,19 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs>
-    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
-      <stop offset="0%" stop-color="#2a1418"/>
-      <stop offset="100%" stop-color="#0b0b0d"/>
-    </radialGradient>
-    <linearGradient id="spark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ff5d6c"/>
-      <stop offset="100%" stop-color="#c41230"/>
-    </linearGradient>
-  </defs>
-  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)" stroke="#3a2a2e" stroke-width="6"/>
-  <ellipse cx="256" cy="256" rx="170" ry="64" fill="none" stroke="#5a2a34" stroke-width="6" transform="rotate(-24 256 256)"/>
-  <ellipse cx="256" cy="256" rx="170" ry="64" fill="none" stroke="#d81e3f" stroke-opacity="0.45" stroke-width="3" transform="rotate(28 256 256)"/>
-  <path d="M256 96 C270 210 302 242 416 256 C302 270 270 302 256 416 C242 302 210 270 96 256 C210 242 242 210 256 96 Z" fill="url(#spark)"/>
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="#0b0b0d" stroke="#3a2a2e" stroke-width="6"/>
+  <ellipse cx="256" cy="256" rx="170" ry="64" fill="none" stroke="#5a2a34" stroke-width="6"/>
+  <ellipse cx="256" cy="256" rx="146" ry="52" fill="none" stroke="#d81e3f" stroke-width="3"/>
+  <path d="M256 96 C270 210 302 242 416 256 C302 270 270 302 256 416 C242 302 210 270 96 256 C210 242 242 210 256 96 Z" fill="#d81e3f"/>
+  <path d="M256 150 C266 226 286 246 362 256 C286 266 266 286 256 362 C246 286 226 266 150 256 C226 246 246 226 256 150 Z" fill="#ff5d6c"/>
   <circle cx="330" cy="168" r="14" fill="#f2eef0"/>
-  <circle cx="170" cy="344" r="9" fill="#f2eef0" fill-opacity="0.85"/>
+  <circle cx="170" cy="344" r="9" fill="#e8e6e3"/>
   <circle cx="356" cy="330" r="6" fill="#ff8a96"/>
 </svg>
